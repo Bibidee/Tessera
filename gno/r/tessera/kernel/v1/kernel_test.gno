@@ -31,6 +31,11 @@ func setTime(n int64) {
 	testing.SetContext(ctx)
 }
 
+func mkProg(cur realm, id, title, service, summary string, c Config) {
+	CreateProgramme(cross(cur), id, title, service, summary, c.Reimb, c.UnitsPerClaim, c.Cycle, c.ClaimStart, c.ClaimEnd, c.EntExpiry,
+		c.AcceptWindow, c.SettleGrace, c.ProvidersCSV, c.Policy)
+}
+
 func balance(a address) int64 { return banker.NewReadonlyBanker().GetCoin(a, "ugnot") }
 
 // abortsWith runs f and asserts it aborts with the given reason-code prefix.
@@ -68,6 +73,9 @@ func ledgerOK(t *testing.T, id string, f, u, e, r, p, x int64) {
 func TestFullLifecycle(cur realm, t *testing.T) {
 	setTime(1_000_000)
 	realmAddr := cur.Address()
+	// the harness keeps realm state across test functions but not bank balances: cover prior liabilities
+	baseLiab := TotalLiabilities()
+	testing.IssueCoins(realmAddr, chain.Coins{{"ugnot", baseLiab}})
 	cfg := Config{Reimb: unit, UnitsPerClaim: 3, Cycle: "2026-fall", ClaimStart: 900_000, ClaimEnd: 2_000_000, EntExpiry: 3_000_000,
 		AcceptWindow: 2_592_000, SettleGrace: 604_800, ProvidersCSV: "cafe-a,cafe-b", Policy: "enrol:enrolled+support:needs-support"}
 
@@ -92,21 +100,21 @@ func TestFullLifecycle(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(sponsor))
 	bad := cfg
 	bad.Policy = "ghost:enrolled"
-	abortsWith(t, "SCOPE_MISMATCH", func() { CreateProgramme(cross(cur), "campus-1", "Campus Support", "meal", "s", bad) })
+	abortsWith(t, "SCOPE_MISMATCH", func() { mkProg(cur, "campus-1", "Campus Support", "meal", "s", bad) })
 	bad = cfg
 	bad.UnitsPerClaim = 21
-	abortsWith(t, "BAD_AMOUNT", func() { CreateProgramme(cross(cur), "campus-1", "Campus Support", "meal", "s", bad) })
+	abortsWith(t, "BAD_AMOUNT", func() { mkProg(cur, "campus-1", "Campus Support", "meal", "s", bad) })
 	bad = cfg
 	bad.ProvidersCSV = "nobody"
-	abortsWith(t, "PROVIDER_NOT_ALLOWED", func() { CreateProgramme(cross(cur), "campus-1", "Campus Support", "meal", "s", bad) })
+	abortsWith(t, "PROVIDER_NOT_ALLOWED", func() { mkProg(cur, "campus-1", "Campus Support", "meal", "s", bad) })
 	bad = cfg
 	bad.Policy = "enrol:enrolled+enrol:enrolled"
-	abortsWith(t, "BAD_FIELD", func() { CreateProgramme(cross(cur), "campus-1", "Campus Support", "meal", "s", bad) })
+	abortsWith(t, "BAD_FIELD", func() { mkProg(cur, "campus-1", "Campus Support", "meal", "s", bad) })
 	// intermediary contract cannot create/fund on a user's behalf
 	testing.SetRealm(testing.NewCodeRealm("gno.land/r/evil/proxy"))
-	abortsWith(t, "WRONG_CALLER", func() { CreateProgramme(cross(cur), "campus-1", "Campus Support", "meal", "s", cfg) })
+	abortsWith(t, "WRONG_CALLER", func() { mkProg(cur, "campus-1", "Campus Support", "meal", "s", cfg) })
 	testing.SetRealm(testing.NewUserRealm(sponsor))
-	CreateProgramme(cross(cur), "campus-1", "Campus Support", "meal", "fixture", cfg)
+	mkProg(cur, "campus-1", "Campus Support", "meal", "fixture", cfg)
 	if GetVersion("campus-1", "v1").TermsDigest != fxDigest {
 		t.Fatalf("terms digest differs from TS: %s", GetVersion("campus-1", "v1").TermsDigest)
 	}
@@ -136,7 +144,7 @@ func TestFullLifecycle(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(relay))
 	abortsWith(t, "MISSING_CREDENTIAL", func() { Claim(cross(cur), "campus-1", "v1", fxBenPub, fxClaimNonce, fxExp, fxClaimSig) })
 	testing.SetRealm(testing.NewUserRealm(issuerA))
-	evidence.Issue(cross(cur), "enrol", "campus-1/2026-fall", "enrolled", fxSubject, "", 0, 2_500_000, "o1")
+	enrolID := evidence.Issue(cross(cur), "enrol", "campus-1/2026-fall", "enrolled", fxSubject, "", 0, 2_500_000, "o1")
 	testing.SetRealm(testing.NewUserRealm(relay))
 	abortsWith(t, "MISSING_CREDENTIAL", func() { Claim(cross(cur), "campus-1", "v1", fxBenPub, fxClaimNonce, fxExp, fxClaimSig) })
 	testing.SetRealm(testing.NewUserRealm(issuerB))
@@ -146,7 +154,6 @@ func TestFullLifecycle(cur realm, t *testing.T) {
 	}
 	// stale positive preview, then revocation => allocation fails
 	testing.SetRealm(testing.NewUserRealm(issuerA))
-	enrolID := "enrol.c1"
 	evidence.Revoke(cross(cur), enrolID, "withdrawn")
 	testing.SetRealm(testing.NewUserRealm(relay))
 	abortsWith(t, "REVOKED_CREDENTIAL", func() { Claim(cross(cur), "campus-1", "v1", fxBenPub, fxClaimNonce, fxExp, fxClaimSig) })
@@ -172,6 +179,19 @@ func TestFullLifecycle(cur realm, t *testing.T) {
 	}
 	ledgerOK(t, "campus-1", ten, unit, 3*unit, 0, 0, 0)
 
+	// E-07: a *different* valid intent for the same subject/cycle must not allocate again
+	abortsWith(t, "CLAIM_ALREADY_USED", func() { Claim(cross(cur), "campus-1", "v1", fxBenPub, strings.Repeat("09", 16), fxExp, fxClaim2Sig) })
+	ledgerOK(t, "campus-1", ten, unit, 3*unit, 0, 0, 0)
+
+	// K-06: provider outside the original frozen allowlist is rejected even with a valid signature
+	testing.SetRealm(testing.NewUserRealm(ctrlB))
+	RegisterProvider(cross(cur), "cafe-c", "Cafe C", payoutB)
+	RegisterTerminal(cross(cur), "cafe-c", "term-c", fxTermPub, fxPopC)
+	testing.SetRealm(testing.NewUserRealm(relay))
+	abortsWith(t, "PROVIDER_NOT_ALLOWED", func() {
+		Reserve(cross(cur), fxU3, "cafe-c", "term-c", fxR3cCommit, fxR3cNonce, 1, fxAcceptBy, fxSettleBy, fxExp, fxR3cSig)
+	})
+
 	// --- reserve guards ---
 	testing.SetRealm(testing.NewUserRealm(ctrlA))
 	SetAccepting(cross(cur), "cafe-a", false)
@@ -193,6 +213,12 @@ func TestFullLifecycle(cur realm, t *testing.T) {
 	if Reserve(cross(cur), fxU1, "cafe-a", "term-1", fxR1Commit, fxR1Nonce, 1, fxAcceptBy, fxSettleBy, fxExp, fxR1Sig) != rid {
 		t.Fatal("reserve retry must be idempotent")
 	}
+	ledgerOK(t, "campus-1", ten, unit, 2*unit, unit, 0, 0)
+
+	// --- K-04: a second reservation of an already RESERVED unit is rejected (no double liability) ---
+	abortsWith(t, "UNIT_NOT_AVAILABLE", func() {
+		Reserve(cross(cur), fxU1, "cafe-a", "term-1", fxR1bCommit, fxR1bNonce, 1, fxAcceptBy, fxSettleBy, fxExp, fxR1bSig)
+	})
 	ledgerOK(t, "campus-1", ten, unit, 2*unit, unit, 0, 0)
 
 	// --- K-06: release before S rejected; sponsor cannot refund reserved/vested liability ---
@@ -271,7 +297,7 @@ func TestFullLifecycle(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(sponsor))
 	RefundUnallocated(cross(cur), "campus-1", 2*unit)
 	ledgerOK(t, "campus-1", ten, 0, 0, 0, unit, 3*unit)
-	if TotalLiabilities() != 0 {
-		t.Fatal("liabilities should be zero")
+	if TotalLiabilities() != baseLiab {
+		t.Fatal("this programme must leave other programmes' liabilities untouched and its own at zero")
 	}
 }

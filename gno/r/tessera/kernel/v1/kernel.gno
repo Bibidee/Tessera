@@ -21,6 +21,7 @@ import (
 	"gno.land/p/tessera/accounting/v1"
 	"gno.land/p/tessera/codec/v1"
 	"gno.land/r/tessera/evidence/v1"
+	"gno.land/r/tessera/versions/v1"
 )
 
 const (
@@ -97,7 +98,7 @@ type reservation struct {
 
 var (
 	programmes   avl.Tree // id -> *programme
-	versions     avl.Tree // prog|ver -> *version
+	vers         avl.Tree // prog|ver -> *version
 	providers    avl.Tree // id -> *provider
 	terminals    avl.Tree // provider|terminal -> *terminal
 	entitlements avl.Tree // id -> *entitlement
@@ -140,7 +141,7 @@ func mustProg(id string) *programme {
 }
 
 func mustVersion(prog, ver string) *version {
-	v, ok := get(&versions, prog+"|"+ver)
+	v, ok := get(&vers, prog+"|"+ver)
 	if !ok {
 		fail("INCOMPATIBLE_MANIFEST", "unknown version")
 	}
@@ -186,7 +187,8 @@ func send(cur realm, to address, amt int64) {
 
 // ---------- programme creation ----------
 
-// Config is the bounded set of immutable terms of a programme version.
+// Config is the bounded set of immutable terms of a programme version. It is internal: public
+// entrypoints take primitives so they are callable from gnokey and from other realms.
 type Config struct {
 	Reimb, UnitsPerClaim                       int64
 	Cycle                                      string
@@ -263,7 +265,10 @@ func buildVersion(prog, vid string, c Config, manifest string) *version {
 }
 
 // CreateProgramme publishes version v1. It moves no funds; fund separately with Fund.
-func CreateProgramme(cur realm, id, title, service, summary string, c Config) {
+func CreateProgramme(cur realm, id, title, service, summary string, reimb, unitsPerClaim int64, cycle string,
+	claimStart, claimEnd, entExpiry, acceptWindow, settleGrace int64, providersCSV, policy string) {
+	c := Config{Reimb: reimb, UnitsPerClaim: unitsPerClaim, Cycle: cycle, ClaimStart: claimStart, ClaimEnd: claimEnd,
+		EntExpiry: entExpiry, AcceptWindow: acceptWindow, SettleGrace: settleGrace, ProvidersCSV: providersCSV, Policy: policy}
 	sponsor := direct(cur)
 	if !codec.IsID(id) {
 		fail("BAD_FIELD", "programme id")
@@ -277,8 +282,34 @@ func CreateProgramme(cur realm, id, title, service, summary string, c Config) {
 	v := buildVersion(id, "v1", c, "")
 	programmes.Set(id, &programme{id: id, title: title, service: service, summary: summary, sponsor: sponsor,
 		activeVersion: "v1", versions: []string{"v1"}, createdAt: now()})
-	versions.Set(id+"|v1", v)
+	vers.Set(id+"|v1", v)
 	progList = append(progList, id)
+}
+
+// ActivateVersion publishes a NEW immutable version for FUTURE issuance only. It requires the
+// sponsor and an exact manifest hash whose candidate passed the executed compatibility vectors.
+// Existing entitlements, reservations, amounts, windows and provider allowlists are untouched.
+func ActivateVersion(cur realm, id, versionID, manifestHash string, reimb, unitsPerClaim int64, cycle string,
+	claimStart, claimEnd, entExpiry, acceptWindow, settleGrace int64, providersCSV, policy string) {
+	c := Config{Reimb: reimb, UnitsPerClaim: unitsPerClaim, Cycle: cycle, ClaimStart: claimStart, ClaimEnd: claimEnd,
+		EntExpiry: entExpiry, AcceptWindow: acceptWindow, SettleGrace: settleGrace, ProvidersCSV: providersCSV, Policy: policy}
+	p := mustProg(id)
+	if direct(cur) != p.sponsor {
+		fail("NOT_AUTHORIZED", "sponsor only")
+	}
+	if !versions.IsApproved(manifestHash) {
+		fail("INCOMPATIBLE_MANIFEST", "manifest is not an approved, executed-and-passed candidate")
+	}
+	if vers.Has(id + "|" + versionID) {
+		fail("BAD_FIELD", "version id exists")
+	}
+	if len(p.versions) >= 16 {
+		fail("BAD_FIELD", "too many versions")
+	}
+	v := buildVersion(id, versionID, c, manifestHash)
+	vers.Set(id+"|"+versionID, v)
+	p.versions = append(p.versions, versionID)
+	p.activeVersion = versionID
 }
 
 // SetIssuancePaused pauses/resumes NEW issuance only. Vested rights and reservations are unaffected.
