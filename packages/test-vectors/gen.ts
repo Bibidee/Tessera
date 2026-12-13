@@ -5,7 +5,7 @@
  */
 import { createPrivateKey, createPublicKey, sign } from "node:crypto";
 import { writeFileSync } from "node:fs";
-import { encodeClaimAuth, encodeReserveAuth, toHex, sha256Hex } from "../codec/src/index.ts";
+import { encodeClaimAuth, encodeReserveAuth, toHex, sha256Hex, subjectId } from "../codec/src/index.ts";
 
 const seed = Buffer.from("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60", "hex"); // RFC 8032 test 1
 const pkcs8 = Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), seed]);
@@ -17,7 +17,7 @@ const termsDigest = await sha256Hex(new TextEncoder().encode("terms:campus-1:v1:
 const nonce = "000102030405060708090a0b0c0d0e0f";
 const claim = {
   chainId: "tessera-local", kernelPath: "gno.land/r/tessera/kernel/v1",
-  programmeId: "campus-1", versionId: "v1", cycleId: "2026-fall", subjectId: "s-" + toHex(pub).slice(0, 16),
+  programmeId: "campus-1", versionId: "v1", cycleId: "2026-fall", subjectId: await subjectId(pub),
   pubkeyHex: toHex(pub), termsDigest, nonceHex: nonce, expiresAt: 1_800_000_000n,
 };
 const reserve = {

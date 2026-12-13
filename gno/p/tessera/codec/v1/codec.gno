@@ -174,3 +174,51 @@ func mustIDs(ids ...string) {
 		}
 	}
 }
+
+const (
+	DomainTerminal = "TESSERA-TERMINAL-V1"
+	DomainTerms    = "TESSERA-TERMS-V1"
+)
+
+// SubjectID derives the scoped beneficiary subject id from an Ed25519 public key.
+func SubjectID(pub []byte) string {
+	if len(pub) != 32 {
+		panic("BAD_FIELD: pubkey length")
+	}
+	return "s-" + Sha256Hex(pub)[:32]
+}
+
+// VoucherCommit = SHA256(canonical(DomainVouch, chain, kernel, programme, entitlement, provider, terminal, ref, secret)).
+func VoucherCommit(chainID, kernel, programme, entitlement, provider, terminal, ref string, secret []byte) string {
+	if len(secret) != 32 {
+		panic("INVALID_COMMITMENT: secret must be 32 bytes")
+	}
+	return New(DomainVouch).Str(chainID).Str(kernel).Str(programme).Str(entitlement).
+		Str(provider).Str(terminal).Str(ref).Bytes(secret).Digest()
+}
+
+// EncodeAccept builds the bytes a terminal signs when accepting a voucher.
+// acceptedLocal is an untrusted device assertion and is never used for chain deadlines.
+func EncodeAccept(chainID, kernel, reservationID string, commitment []byte, terminalID string, keyVersion int64,
+	providerID string, amount, acceptBy, settleBy, acceptedLocal int64, acceptNonce []byte) []byte {
+	if len(commitment) != 32 || len(acceptNonce) < 8 || len(acceptNonce) > 32 {
+		panic("BAD_FIELD: accept byte lengths")
+	}
+	return New(DomainAccept).Str(chainID).Str(kernel).Str(reservationID).Bytes(commitment).Str(terminalID).
+		U64(keyVersion).Str(providerID).U64(amount).U64(acceptBy).U64(settleBy).U64(acceptedLocal).Bytes(acceptNonce).Out()
+}
+
+// EncodeTerminalPoP builds the proof-of-possession message a terminal key signs at registration.
+func EncodeTerminalPoP(chainID, kernel, providerID, terminalID string, keyVersion int64, pub []byte) []byte {
+	if len(pub) != 32 {
+		panic("BAD_FIELD: pubkey length")
+	}
+	return New(DomainTerminal).Str(chainID).Str(kernel).Str(providerID).Str(terminalID).U64(keyVersion).Bytes(pub).Out()
+}
+
+// TermsDigest is the digest of a programme version's immutable economic terms.
+func TermsDigest(programme, version string, reimb, unitsPerClaim int64, cycle string, claimStart, claimEnd, entExpiry,
+	acceptWindow, settleGrace int64, providersCSV, policy string) string {
+	return New(DomainTerms).Str(programme).Str(version).U64(reimb).U64(unitsPerClaim).Str(cycle).
+		U64(claimStart).U64(claimEnd).U64(entExpiry).U64(acceptWindow).U64(settleGrace).Str(providersCSV).Str(policy).Digest()
+}

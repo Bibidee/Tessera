@@ -184,3 +184,34 @@ export function planFunding(principal: bigint, perUnit: bigint, unitsPerBenefici
   const allocatable = fullBeneficiaries * unitsPerBeneficiary * perUnit;
   return { unitCapacity, fullBeneficiaries, spareUnits, remainder, allocatable, unallocatedAfterFull: principal - allocatable };
 }
+
+export const DOMAIN_TERMINAL = "TESSERA-TERMINAL-V1";
+export const DOMAIN_TERMS = "TESSERA-TERMS-V1";
+
+export async function subjectId(pub: Uint8Array): Promise<string> {
+  if (pub.length !== 32) throw new Error("BAD_FIELD: pubkey length");
+  return "s-" + (await sha256Hex(pub)).slice(0, 32);
+}
+
+export function encodeAccept(p: {
+  chainId: string; kernelPath: string; reservationId: string; commitmentHex: string; terminalId: string;
+  keyVersion: bigint; providerId: string; amount: bigint; acceptBy: bigint; settleBy: bigint;
+  acceptedLocal: bigint; acceptNonceHex: string;
+}): Uint8Array {
+  return new Writer(DOMAIN_ACCEPT).str(p.chainId).str(p.kernelPath).str(p.reservationId)
+    .bytes(fromHex(p.commitmentHex, 32)).str(p.terminalId).u64(p.keyVersion).str(p.providerId)
+    .u64(p.amount).u64(p.acceptBy).u64(p.settleBy).u64(p.acceptedLocal).bytes(fromHex(p.acceptNonceHex)).out();
+}
+
+export function encodeTerminalPoP(p: { chainId: string; kernelPath: string; providerId: string; terminalId: string; keyVersion: bigint; pubkeyHex: string }): Uint8Array {
+  return new Writer(DOMAIN_TERMINAL).str(p.chainId).str(p.kernelPath).str(p.providerId).str(p.terminalId)
+    .u64(p.keyVersion).bytes(fromHex(p.pubkeyHex, 32)).out();
+}
+
+export async function termsDigest(t: {
+  programme: string; version: string; reimb: bigint; unitsPerClaim: bigint; cycle: string; claimStart: bigint; claimEnd: bigint;
+  entExpiry: bigint; acceptWindow: bigint; settleGrace: bigint; providersCsv: string; policy: string;
+}): Promise<string> {
+  return sha256Hex(new Writer(DOMAIN_TERMS).str(t.programme).str(t.version).u64(t.reimb).u64(t.unitsPerClaim).str(t.cycle)
+    .u64(t.claimStart).u64(t.claimEnd).u64(t.entExpiry).u64(t.acceptWindow).u64(t.settleGrace).str(t.providersCsv).str(t.policy).out());
+}
