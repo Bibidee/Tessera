@@ -210,6 +210,9 @@ func TestFullLifecycle(cur realm, t *testing.T) {
 		t.Fatal("reservation id")
 	}
 	ledgerOK(t, "campus-1", ten, unit, 2*unit, unit, 0, 0)
+	if rows := ReservationRows("cafe-a", 0, 50); !strings.HasPrefix(rows, fxR1ID+",campus-1.u1,campus-1,term-1,1,"+fxR1Commit+",2500000,") || !strings.HasSuffix(rows, ",RESERVED") {
+		t.Fatalf("terminal sync row: %s", rows)
+	}
 	if Reserve(cross(cur), fxU1, "cafe-a", "term-1", fxR1Commit, fxR1Nonce, 1, fxAcceptBy, fxSettleBy, fxExp, fxR1Sig) != rid {
 		t.Fatal("reserve retry must be idempotent")
 	}

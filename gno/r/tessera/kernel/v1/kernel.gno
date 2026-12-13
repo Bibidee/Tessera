@@ -108,6 +108,8 @@ var (
 	refMarkers   avl.Tree // prog|cycle|issuer|ref -> subject
 	ops          avl.Tree // subject|nonce -> digest|result
 	progList     []string
+	resIndex     avl.Tree // provider|%012d -> reservation id (paged terminal sync)
+	provResSeq   map[string]int64
 	totalLiab    int64
 )
 
@@ -631,6 +633,11 @@ func Reserve(cur realm, entitlementID, providerID, terminalID, commitmentHex, no
 		subject: e.subject, amount: e.amount, provider: providerID, terminalID: terminalID, controller: pr.controller,
 		payout: pr.payout, termPub: append([]byte{}, t.pub...), keyVersion: t.keyVersion, commitment: commitmentHex,
 		acceptBy: acceptBy, settleBy: settleBy, createdAt: n, status: StatusReserved})
+	if provResSeq == nil {
+		provResSeq = map[string]int64{}
+	}
+	provResSeq[providerID]++
+	resIndex.Set(providerID+"|"+pad12(provResSeq[providerID]), rid)
 	e.status, e.resID = StatusReserved, rid
 	ops.Set(opKey, digest+"|"+rid)
 	return rid
@@ -884,3 +891,45 @@ func DigestOf(prog, ver string) string { return mustVersion(prog, ver).digest }
 
 // NextUnitID is the id the next claimed unit of a programme will receive.
 func NextUnitID(prog string) string { return prog + ".u" + i64(mustProg(prog).unitSeq+1) }
+
+func pad12(n int64) string {
+	s := i64(n)
+	for len(s) < 12 {
+		s = "0" + s
+	}
+	return s
+}
+
+// ReservationRows pages a provider's reservations (oldest first, max 50) as newline-separated rows:
+// id,entitlement,programme,terminal,keyVersion,commitment,amount,acceptBy,settleBy,status.
+// Includes non-RESERVED rows so a terminal can reconcile released/settled ones. No secrets.
+func ReservationRows(providerID string, offset, limit int) string {
+	if limit <= 0 || limit > MaxPage {
+		limit = MaxPage
+	}
+	n := int(provResSeq[providerID])
+	if offset < 0 || offset >= n {
+		return ""
+	}
+	rows := []string{}
+	for i := offset; i < n && len(rows) < limit; i++ {
+		id := resIndex.Get(providerID + "|" + pad12(int64(i+1)))
+		if id == nil {
+			continue
+		}
+		r := mustRes(id.(string))
+		rows = append(rows, strings.Join([]string{r.id, r.entitlement, r.programme, r.terminalID, i64(r.keyVersion), r.commitment, i64(r.amount),
+			i64(r.acceptBy), i64(r.settleBy), r.status}, ","))
+	}
+	return strings.Join(rows, "\n")
+}
+
+// ReservationCount is the number of reservations ever created for a provider.
+func ReservationCount(providerID string) int { return int(provResSeq[providerID]) }
+
+// VersionCSV returns "reimb,units,cycle,claimStart,claimEnd,entExpiry,acceptWindow,settleGrace,providers,policy,digest".
+func VersionCSV(prog, ver string) string {
+	v := mustVersion(prog, ver)
+	return strings.Join([]string{i64(v.reimb), i64(v.unitsPerClaim), v.cycle, i64(v.claimStart), i64(v.claimEnd), i64(v.entExpiry),
+		i64(v.acceptWindow), i64(v.settleGrace), strings.ReplaceAll(v.providersCSV, ",", "+"), v.policy, v.digest}, ",")
+}
