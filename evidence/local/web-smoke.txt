@@ -1,0 +1,45 @@
+PASS no horizontal overflow / @320 
+PASS no horizontal overflow /explore @320 
+PASS no horizontal overflow /benefits @320 
+PASS no horizontal overflow /provider @320 
+PASS no horizontal overflow /sponsor @320 
+PASS no horizontal overflow /identity @320 
+PASS no horizontal overflow /help @320 
+PASS no horizontal overflow /verify @320 
+PASS no horizontal overflow / @390 
+PASS no horizontal overflow /explore @390 
+PASS no horizontal overflow /benefits @390 
+PASS no horizontal overflow /provider @390 
+PASS no horizontal overflow /sponsor @390 
+PASS no horizontal overflow /identity @390 
+PASS no horizontal overflow /help @390 
+PASS no horizontal overflow /verify @390 
+PASS no horizontal overflow / @768 
+PASS no horizontal overflow /explore @768 
+PASS no horizontal overflow /benefits @768 
+PASS no horizontal overflow /provider @768 
+PASS no horizontal overflow /sponsor @768 
+PASS no horizontal overflow /identity @768 
+PASS no horizontal overflow /help @768 
+PASS no horizontal overflow /verify @768 
+PASS no horizontal overflow / @1024 
+PASS no horizontal overflow /explore @1024 
+PASS no horizontal overflow /benefits @1024 
+PASS no horizontal overflow /provider @1024 
+PASS no horizontal overflow /sponsor @1024 
+PASS no horizontal overflow /identity @1024 
+PASS no horizontal overflow /help @1024 
+PASS no horizontal overflow /verify @1024 
+PASS no horizontal overflow / @1440 
+PASS no horizontal overflow /explore @1440 
+PASS no horizontal overflow /benefits @1440 
+PASS no horizontal overflow /provider @1440 
+PASS no horizontal overflow /sponsor @1440 
+PASS no horizontal overflow /identity @1440 
+PASS no horizontal overflow /help @1440 
+PASS no horizontal overflow /verify @1440 
+PASS identity created, backup gate shown 
+PASS backup file has no plaintext key 
+PASS offline cold reload renders from service worker 
+PASS offline banner shown 
+PASS no uncaught console errors 

@@ -14,6 +14,8 @@ export interface SyncMeta {
 }
 export interface OutboxItem {
   reservationId: string; commitmentHex: string; acceptedLocal: number; acceptNonceHex: string; sigHex: string;
+  /** Needed for Redeem. Local-only bearer material: never log, export only inside an encrypted bundle. */
+  ref: string; secretHex: string;
   status: "pending" | "submitted" | "unknown" | "confirmed" | "expired" | "conflict"; queueRef: string;
 }
 
@@ -128,9 +130,8 @@ export class Terminal {
       terminalId: r.terminalId, keyVersion: BigInt(r.keyVersion), providerId: r.providerId, amount: BigInt(r.amountUgnot), acceptBy: BigInt(r.acceptBy),
       settleBy: BigInt(r.settleBy), acceptedLocal: BigInt(acceptedLocal), acceptNonceHex: nonce });
     const sig = toHex(new Uint8Array(await crypto.subtle.sign({ name: "Ed25519" }, this.signKey, msg as unknown as BufferSource)));
-    void parsed;
     const item: OutboxItem = { reservationId: r.reservationId, commitmentHex: r.commitmentHex, acceptedLocal, acceptNonceHex: nonce, sigHex: sig,
-      status: "pending", queueRef: "q-" + r.reservationId.slice(2, 10) };
+      ref: parsed.voucher.ref, secretHex: parsed.voucher.secretHex, status: "pending", queueRef: "q-" + r.reservationId.slice(2, 10) };
     try {
       await new Promise<void>((res, rej) => {
         const tx = this.db.transaction(["consumption", "outbox", "meta"], "readwrite");

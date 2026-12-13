@@ -35,7 +35,7 @@ verify-mainnet:
 	npx tsx scripts/verify/verify-chain.ts mainnet
 
 e2e:
-	@echo "browser e2e: see apps/web (NOT YET IMPLEMENTED — tracked in EVIDENCE.md)"; exit 1
+	cd apps/web && npx vite build && (npx vite preview --port 4173 >/dev/null 2>&1 & echo $$! > /tmp/tessera-preview.pid); sleep 3; NODE_PATH=$$(npm root -g):$$PWD/node_modules node ../../scripts/verify/web-smoke.cjs; rc=$$?; kill $$(cat /tmp/tessera-preview.pid) 2>/dev/null; exit $$rc
 benchmark:
 	@echo "benchmark: NOT YET IMPLEMENTED — tracked in EVIDENCE.md"; exit 1
 evidence:

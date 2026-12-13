@@ -933,3 +933,35 @@ func VersionCSV(prog, ver string) string {
 	return strings.Join([]string{i64(v.reimb), i64(v.unitsPerClaim), v.cycle, i64(v.claimStart), i64(v.claimEnd), i64(v.entExpiry),
 		i64(v.acceptWindow), i64(v.settleGrace), strings.ReplaceAll(v.providersCSV, ",", "+"), v.policy, v.digest}, ",")
 }
+
+// TerminalCSV returns "keyVersion,active,pubkeyHex" ("" if unknown).
+func TerminalCSV(providerID, terminalID string) string {
+	v, ok := get(&terminals, providerID+"|"+terminalID)
+	if !ok {
+		return ""
+	}
+	t := v.(*terminal)
+	return i64(t.keyVersion) + "," + strconv.FormatBool(t.active) + "," + hexOf(t.pub)
+}
+
+// ProviderCSV returns "payoutAddress,accepting" ("" if unknown).
+func ProviderCSV(id string) string {
+	v, ok := get(&providers, id)
+	if !ok {
+		return ""
+	}
+	p := v.(*provider)
+	return p.payout.String() + "," + strconv.FormatBool(p.accepting)
+}
+
+func hexOf(b []byte) string {
+	const h = "0123456789abcdef"
+	out := make([]byte, 0, len(b)*2)
+	for _, c := range b {
+		out = append(out, h[c>>4], h[c&15])
+	}
+	return string(out)
+}
+
+// ActiveVersion is the version id new claims must name.
+func ActiveVersion(programmeID string) string { return mustProg(programmeID).activeVersion }

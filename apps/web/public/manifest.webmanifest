@@ -1,0 +1,2 @@
+{ "name": "TESSERA", "short_name": "TESSERA", "start_url": "./", "display": "standalone", "background_color": "#f6f4ee", "theme_color": "#1d3b34",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }

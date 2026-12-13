@@ -66,6 +66,8 @@ describe("terminal acceptance (O-04..O-07)", () => {
     const st = await term.status();
     expect(st.queue).toHaveLength(1);
     expect(st.queue[0]!.status).toBe("pending");
+    expect(st.queue[0]!.ref).toBe("ref-1");
+    expect(st.queue[0]!.secretHex).toMatch(/^[0-9a-f]{64}$/); // retained locally for Redeem
   });
 
   it("duplicate scan is refused, also after a restart (database reopened) and after a new sync", async () => {
