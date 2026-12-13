@@ -1,0 +1,373 @@
+{
+  "tier": "LOCAL",
+  "chainId": "dev",
+  "startedAtChainTime": 1797202503,
+  "node": "v1.0.0-rc.0",
+  "steps": [
+    {
+      "id": "E-01a",
+      "desc": "issuer A registers namespace",
+      "status": "PASS",
+      "detail": "OPOL0j7DsyY4bYCU+iIsTazHg63k0Jcl/3+pFnpJXKU="
+    },
+    {
+      "id": "E-01b",
+      "desc": "issuer B registers namespace",
+      "status": "PASS",
+      "detail": "lMVPuAtd079Ix70cMIEYj45fuWhDJXyO8BsE/wZ8huc="
+    },
+    {
+      "id": "E-01c",
+      "desc": "namespace squatting rejected",
+      "status": "PASS",
+      "detail": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "E-01d",
+      "desc": "cross-issuer impersonation rejected",
+      "status": "PASS",
+      "detail": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "K-05a",
+      "desc": "provider registers with fixed payout",
+      "status": "PASS",
+      "detail": "NywoJY5dJYZy4cWzVJx6a9C9LQKnBlb64KC2K+nc0R4="
+    },
+    {
+      "id": "K-05b",
+      "desc": "terminal PoP by non-controller rejected",
+      "status": "PASS",
+      "detail": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "K-05c",
+      "desc": "terminal key registered with proof of possession",
+      "status": "PASS",
+      "detail": "jsoG4f37HWoCAhx9EahXMjg4lCPlgXZPOf4DBIFNtXI="
+    },
+    {
+      "id": "P-04",
+      "desc": "planner: 10 GNOT / 2.5 / 3 => capacity 4, 1 full beneficiary, 1 spare, 2.5 left after claim",
+      "status": "PASS",
+      "detail": {
+        "unitCapacity": "4",
+        "fullBeneficiaries": "1",
+        "spareUnits": "1",
+        "remainder": "0",
+        "allocatable": "7500000",
+        "unallocatedAfterFull": "2500000"
+      }
+    },
+    {
+      "id": "P-02",
+      "desc": "invalid terms rejected on chain (units>20)",
+      "status": "PASS",
+      "detail": "BAD_AMOUNT"
+    },
+    {
+      "id": "P-01",
+      "desc": "programme published",
+      "status": "PASS",
+      "detail": "Ql67i6sY8yJzSLjFCLS1tYNHim+GA45bviM0BfWG/b0="
+    },
+    {
+      "id": "E-06a",
+      "desc": "TS terms digest == chain terms digest",
+      "status": "PASS",
+      "detail": {
+        "ts": "69c14f2bb79e4a18d87f929b3e6bdb0a7746e0433d505fc040d0b6b3f2af2c01"
+      }
+    },
+    {
+      "id": "F-02a",
+      "desc": "non-sponsor funding rejected",
+      "status": "PASS",
+      "detail": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "F-02b",
+      "desc": "MsgRun intermediary cannot fund (direct user call required)",
+      "status": "PASS",
+      "detail": "in.gno:6\n\n\nStack Trace:\n    0  gno/tm2/pkg/errors/errors.go:88\n    1  gno/tm2/pkg/errors/errors.go:103\n    2  gno/gno.land/pkg/sdk/vm/keeper.go:1567\n... 31 more lines elided,events:[]\n--= /Error =--\n\n"
+    },
+    {
+      "id": "P-03a",
+      "desc": "wrong denom/zero funding rejected",
+      "status": "PASS",
+      "detail": "BAD_AMOUNT"
+    },
+    {
+      "id": "P-03b",
+      "desc": "fund 10 GNOT via direct native send",
+      "status": "PASS",
+      "detail": "0I5S8cXg60EM3Jc9bkYPKbXTMjBfq+djX1d86c6Z32g="
+    },
+    {
+      "id": "P-03c",
+      "desc": "ledger F/U == incoming 10 GNOT, bank delta exact",
+      "status": "PASS",
+      "detail": "10000000,10000000,0,0,0,0"
+    },
+    {
+      "id": "E-03a",
+      "desc": "preview denies with no credentials",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "E-03b",
+      "desc": "claim without credentials denied",
+      "status": "PASS",
+      "detail": "MISSING_CREDENTIAL"
+    },
+    {
+      "id": "E-03c",
+      "desc": "issuer A issues enrolment credential",
+      "status": "PASS",
+      "detail": "6RaywZjzkZxFQWDwVuPXtMF57mnombH2zSycTi5UD0o="
+    },
+    {
+      "id": "E-03d",
+      "desc": "claim with only one of two credentials denied",
+      "status": "PASS",
+      "detail": "MISSING_CREDENTIAL"
+    },
+    {
+      "id": "E-03e",
+      "desc": "issuer B issues support credential",
+      "status": "PASS",
+      "detail": "JVsRDu7JQlrl1+Ur10QkjX8OCtIksLzz3Az+yLkAryE="
+    },
+    {
+      "id": "E-03f",
+      "desc": "preview now eligible",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "E-06b",
+      "desc": "relay cannot alter a signed field",
+      "status": "PASS",
+      "detail": "BAD_SIGNATURE"
+    },
+    {
+      "id": "E-05b",
+      "desc": "relay submits signed claim; 3 units vested",
+      "status": "PASS",
+      "detail": "L1iyAW1+YNGI7QqdHBLamDl/1eq8Ds6RH9Cs2lx2cAY="
+    },
+    {
+      "id": "E-05c",
+      "desc": "relay paid fees; beneficiary paid none",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "E-07a",
+      "desc": "unit ids reconciled from chain",
+      "status": "PASS",
+      "detail": "camp2503.u1,camp2503.u2,camp2503.u3"
+    },
+    {
+      "id": "K-02a",
+      "desc": "claim moved U->E (2.5 / 7.5)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "E-07b",
+      "desc": "identical retry reconciles, no second allocation",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "E-07c",
+      "desc": "second distinct intent for same subject/cycle rejected",
+      "status": "PASS",
+      "detail": "CLAIM_ALREADY_USED"
+    },
+    {
+      "id": "K-03",
+      "desc": "reserve u1 (E->R) via beneficiary signature",
+      "status": "PASS",
+      "detail": "SLujn3lm22JJKs3Qv8Vb21HuijDNHkYxm2DISZCdeRg="
+    },
+    {
+      "id": "K-03b",
+      "desc": "reservation id deterministic and ledger E->R",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "K-04",
+      "desc": "second reservation of reserved unit rejected",
+      "status": "PASS",
+      "detail": "UNIT_NOT_AVAILABLE"
+    },
+    {
+      "id": "K-07a",
+      "desc": "wrong caller cannot redeem",
+      "status": "PASS",
+      "detail": "WRONG_CALLER"
+    },
+    {
+      "id": "K-07b",
+      "desc": "tampered receipt rejected",
+      "status": "PASS",
+      "detail": "BAD_SIGNATURE"
+    },
+    {
+      "id": "K-06",
+      "desc": "early release before S rejected",
+      "status": "PASS",
+      "detail": "RESERVATION_STILL_LOCKED"
+    },
+    {
+      "id": "K-07c",
+      "desc": "provider settles: exact 2.5 GNOT to frozen payout",
+      "status": "PASS",
+      "detail": "OXJZU6uFiDqMsKUix4Ek81PW+YI7oeaEdgF8bXko0lQ="
+    },
+    {
+      "id": "K-07d",
+      "desc": "payout bank delta == 2.5 GNOT, kernel balance decreased by same",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "K-08",
+      "desc": "duplicate settlement rejected, no second transfer",
+      "status": "PASS",
+      "detail": "RESERVATION_ALREADY_SETTLED"
+    },
+    {
+      "id": "K-08b",
+      "desc": "no extra payout",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "K-02b",
+      "desc": "ledger after settle F10 U2.5 E5 R0 P2.5",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "P-06a",
+      "desc": "refund beyond unallocated rejected",
+      "status": "PASS",
+      "detail": "INSUFFICIENT_UNALLOCATED"
+    },
+    {
+      "id": "P-06b",
+      "desc": "non-sponsor refund rejected",
+      "status": "PASS",
+      "detail": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "P-06c",
+      "desc": "sponsor refunds exactly unallocated 2.5",
+      "status": "PASS",
+      "detail": "5JzAJX6si3JPuh4P8iFiKyZ6FF22LW1jRVm8rUZD3DI="
+    },
+    {
+      "id": "P-06d",
+      "desc": "ledger X=2.5; sponsor received exactly 2.5 GNOT refund (separate tx fee charged: 1000000 ugnot)",
+      "status": "PASS",
+      "detail": {
+        "fee": "1000000"
+      }
+    },
+    {
+      "id": "K-09a",
+      "desc": "reserve u2 with short A/S windows",
+      "status": "PASS",
+      "detail": "dqbNturoUSAgRmnbHA7vmrwFWlQvyuf0ONQ39qhxJ2w="
+    },
+    {
+      "id": "K-09b",
+      "desc": "at/after S settlement rejected",
+      "status": "PASS",
+      "detail": "SETTLEMENT_WINDOW_CLOSED"
+    },
+    {
+      "id": "K-10a",
+      "desc": "permissionless release at S",
+      "status": "PASS",
+      "detail": "UxPwJwqPmLqWIVBM4h2BHr2mswwyYU7bapIvyIJ2XUE="
+    },
+    {
+      "id": "K-10b",
+      "desc": "unit AVAILABLE again, R->E, reservation RELEASED",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "K-10c",
+      "desc": "release is one-shot",
+      "status": "PASS",
+      "detail": "INVALID_COMMITMENT"
+    },
+    {
+      "id": "C-03a",
+      "desc": "propose bad candidate",
+      "status": "PASS",
+      "detail": "A5ldVn+RNdF1Z+LhLGkAp1yr7JbdewxO1ttptU+kxeA="
+    },
+    {
+      "id": "C-03b",
+      "desc": "execute vectors on chain (bad)",
+      "status": "PASS",
+      "detail": "M4KLJLP1Pj+u5ZZU7rnzR0q5YZnsRkKR0N2eI3jcjww="
+    },
+    {
+      "id": "C-03c",
+      "desc": "rejection shows concrete expected vs observed",
+      "status": "PASS",
+      "detail": "height: 0\ndata: # Candidate `bad-v2`\n\nState: **REJECTED** (ONCHAIN_EXECUTED)\n\nRejected: vector amount:2500000 expected 2500000 observed 2000000\n\nVector set: tessera-compat-vectors/1\n\n- `amount:2500000` expected `2500000` observed `2000000`\n- `amount:1` expected `1` observed `0`\n- `amount:9999999` ex"
+    },
+    {
+      "id": "C-05a",
+      "desc": "activating a rejected manifest fails",
+      "status": "PASS",
+      "detail": "INCOMPATIBLE_MANIFEST"
+    },
+    {
+      "id": "C-04a",
+      "desc": "propose corrected candidate",
+      "status": "PASS",
+      "detail": "ZgmnRFmY+eOEzJsj01m5M/HYH47k0fgP0pJAh3nsj5s="
+    },
+    {
+      "id": "C-04b",
+      "desc": "execute vectors on chain (corrected)",
+      "status": "PASS",
+      "detail": "x8D3ukXMMXQD05WqmKHAC2IlOhkSo6ZnYWMVwVqD4T4="
+    },
+    {
+      "id": "C-05b",
+      "desc": "non-sponsor cannot activate",
+      "status": "PASS",
+      "detail": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "C-05c",
+      "desc": "sponsor activates v2 for FUTURE issuance",
+      "status": "PASS",
+      "detail": "a616ioXBnL4Bnjxpf5OoqnjyzV4vmJjSQu/N16XaFXo="
+    },
+    {
+      "id": "C-06",
+      "desc": "existing unit keeps original version and amount",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "UX-08",
+      "desc": "native Gnoweb programme page renders exact accounting",
+      "status": "PASS",
+      "detail": "height: 0\ndata: # Campus Support\n\nService: meal\n\nfixture\n\nSponsor: `g1y4lxqefmwtg5wgqjrzmm8k60rq3eh4jdych3s4`\n\nActive version: `v2` (terms digest `92a3b6cfde1282e3f582b77fb6138ecf8542790be0b6023cb0665"
+    }
+  ]
+}

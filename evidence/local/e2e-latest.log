@@ -1,0 +1,61 @@
+PASS E-01a issuer A registers namespace
+PASS E-01b issuer B registers namespace
+PASS E-01c namespace squatting rejected
+PASS E-01d cross-issuer impersonation rejected
+PASS K-05a provider registers with fixed payout
+PASS K-05b terminal PoP by non-controller rejected
+PASS K-05c terminal key registered with proof of possession
+PASS P-04 planner: 10 GNOT / 2.5 / 3 => capacity 4, 1 full beneficiary, 1 spare, 2.5 left after claim
+PASS P-02 invalid terms rejected on chain (units>20)
+PASS P-01 programme published
+PASS E-06a TS terms digest == chain terms digest
+PASS F-02a non-sponsor funding rejected
+PASS F-02b MsgRun intermediary cannot fund (direct user call required)
+PASS P-03a wrong denom/zero funding rejected
+PASS P-03b fund 10 GNOT via direct native send
+PASS P-03c ledger F/U == incoming 10 GNOT, bank delta exact
+PASS E-03a preview denies with no credentials
+PASS E-03b claim without credentials denied
+PASS E-03c issuer A issues enrolment credential
+PASS E-03d claim with only one of two credentials denied
+PASS E-03e issuer B issues support credential
+PASS E-03f preview now eligible
+PASS E-06b relay cannot alter a signed field
+PASS E-05b relay submits signed claim; 3 units vested
+PASS E-05c relay paid fees; beneficiary paid none
+PASS E-07a unit ids reconciled from chain
+PASS K-02a claim moved U->E (2.5 / 7.5)
+PASS E-07b identical retry reconciles, no second allocation
+PASS E-07c second distinct intent for same subject/cycle rejected
+PASS K-03 reserve u1 (E->R) via beneficiary signature
+PASS K-03b reservation id deterministic and ledger E->R
+PASS K-04 second reservation of reserved unit rejected
+PASS K-07a wrong caller cannot redeem
+PASS K-07b tampered receipt rejected
+PASS K-06 early release before S rejected
+PASS K-07c provider settles: exact 2.5 GNOT to frozen payout
+PASS K-07d payout bank delta == 2.5 GNOT, kernel balance decreased by same
+PASS K-08 duplicate settlement rejected, no second transfer
+PASS K-08b no extra payout
+PASS K-02b ledger after settle F10 U2.5 E5 R0 P2.5
+PASS P-06a refund beyond unallocated rejected
+PASS P-06b non-sponsor refund rejected
+PASS P-06c sponsor refunds exactly unallocated 2.5
+PASS P-06d ledger X=2.5; sponsor received exactly 2.5 GNOT refund (separate tx fee charged: 1000000 ugnot)
+PASS K-09a reserve u2 with short A/S windows
+PASS K-09b at/after S settlement rejected
+PASS K-10a permissionless release at S
+PASS K-10b unit AVAILABLE again, R->E, reservation RELEASED
+PASS K-10c release is one-shot
+PASS C-03a propose bad candidate
+PASS C-03b execute vectors on chain (bad)
+PASS C-03c rejection shows concrete expected vs observed
+PASS C-05a activating a rejected manifest fails
+PASS C-04a propose corrected candidate
+PASS C-04b execute vectors on chain (corrected)
+PASS C-05b non-sponsor cannot activate
+PASS C-05c sponsor activates v2 for FUTURE issuance
+PASS C-06 existing unit keeps original version and amount
+PASS UX-08 native Gnoweb programme page renders exact accounting
+
+59/59 steps passed

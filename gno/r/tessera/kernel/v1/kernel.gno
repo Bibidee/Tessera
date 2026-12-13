@@ -794,3 +794,93 @@ func ListProgrammes(offset, limit int) []string {
 	}
 	return append([]string{}, progList[offset:end]...)
 }
+
+// ---------- primitive query helpers (gnokey / RPC friendly) ----------
+
+func i64(n int64) string { return strconv.FormatInt(n, 10) }
+
+// AccountingCSV returns "F,U,E,R,P,X" in integer ugnot for a programme.
+func AccountingCSV(id string) string {
+	l := mustProg(id).ledger
+	return strings.Join([]string{i64(l.F), i64(l.U), i64(l.E), i64(l.R), i64(l.P), i64(l.X)}, ",")
+}
+
+// EntitlementCSV returns "status,amount,expiry,version,reservationID".
+func EntitlementCSV(id string) string {
+	e := mustEnt(id)
+	return strings.Join([]string{e.status, i64(e.amount), i64(e.expiry), e.version, e.resID}, ",")
+}
+
+// ReservationCSV returns "status,amount,acceptBy,settleBy,provider,terminal,keyVersion".
+func ReservationCSV(id string) string {
+	r := mustRes(id)
+	return strings.Join([]string{r.status, i64(r.amount), i64(r.acceptBy), i64(r.settleBy), r.provider, r.terminalID, i64(r.keyVersion)}, ",")
+}
+
+// ---------- native Gnoweb views (public, bounded, escaped) ----------
+
+func esc(s string) string {
+	return strings.NewReplacer("<", "&lt;", ">", "&gt;", "[", "\\[", "]", "\\]", "`", "'", "|", "/", "\n", " ", "\r", " ", "*", "\\*", "_", "\\_", "#", "\\#").Replace(s)
+}
+
+func gnot(ugnot int64) string {
+	w, f := ugnot/1_000_000, ugnot%1_000_000
+	if f == 0 {
+		return i64(w) + " GNOT"
+	}
+	fs := strconv.FormatInt(1_000_000+f, 10)[1:]
+	return i64(w) + "." + strings.TrimRight(fs, "0") + " GNOT"
+}
+
+// Render serves: "" (index), "p/<programme>", "e/<entitlement>", "r/<reservation>".
+func Render(path string) string {
+	switch {
+	case path == "":
+		out := "# TESSERA kernel\n\nRead-only public view. Prototype, unaudited. The chain, not this page, is authoritative.\n\nProgrammes: " +
+			strconv.Itoa(len(progList)) + "\n\n"
+		for _, id := range ListProgrammes(0, 20) {
+			out += "- [" + id + "](:p/" + id + ") — " + esc(mustProg(id).title) + "\n"
+		}
+		return out
+	case strings.HasPrefix(path, "p/"):
+		id := strings.TrimPrefix(path, "p/")
+		v, ok := get(&programmes, id)
+		if !ok {
+			return "Programme not found."
+		}
+		p := v.(*programme)
+		ver := mustVersion(id, p.activeVersion)
+		l := p.ledger
+		return "# " + esc(p.title) + "\n\nService: " + esc(p.service) + "\n\n" + esc(p.summary) + "\n\n" +
+			"Sponsor: `" + p.sponsor.String() + "`\n\nActive version: `" + p.activeVersion + "` (terms digest `" + ver.digest + "`)\n\n" +
+			"Reimbursement per unit: **" + gnot(ver.reimb) + "** (" + i64(ver.reimb) + " ugnot) — units per eligible subject: " + i64(ver.unitsPerClaim) + "\n\n" +
+			"Issuance paused: " + strconv.FormatBool(p.paused) + " · closed: " + strconv.FormatBool(p.closed) + "\n\n## Accounting (ugnot)\n\n" +
+			"| F funded | U unallocated | E vested | R reserved | P paid | X refunded |\n|---|---|---|---|---|---|\n| " +
+			i64(l.F) + " | " + i64(l.U) + " | " + i64(l.E) + " | " + i64(l.R) + " | " + i64(l.P) + " | " + i64(l.X) + " |\n\n" +
+			"Invariant F = U+E+R+P+X: " + strconv.FormatBool(l.F == l.U+l.E+l.R+l.P+l.X) + "\n"
+	case strings.HasPrefix(path, "e/"):
+		v, ok := get(&entitlements, strings.TrimPrefix(path, "e/"))
+		if !ok {
+			return "Entitlement not found."
+		}
+		e := v.(*entitlement)
+		return "# Entitlement `" + e.id + "`\n\nStatus: **" + e.status + "** · amount " + gnot(e.amount) + " · original version `" + e.version +
+			"` · expires " + i64(e.expiry) + "\n\nSubject (pseudonymous): `" + e.subject + "`\n"
+	case strings.HasPrefix(path, "r/"):
+		v, ok := get(&reservations, strings.TrimPrefix(path, "r/"))
+		if !ok {
+			return "Reservation not found."
+		}
+		r := v.(*reservation)
+		return "# Reservation `" + r.id + "`\n\nStatus: **" + r.status + "** · amount " + gnot(r.amount) + " · provider `" + r.provider +
+			"` · terminal `" + r.terminalID + "`\n\nAccept before " + i64(r.acceptBy) + " · settle before " + i64(r.settleBy) +
+			"\n\nPayout address (frozen): `" + r.payout.String() + "`. No secret is stored on chain before redemption.\n"
+	}
+	return "Not found."
+}
+
+// DigestOf returns the immutable terms digest of a programme version (string, qeval friendly).
+func DigestOf(prog, ver string) string { return mustVersion(prog, ver).digest }
+
+// NextUnitID is the id the next claimed unit of a programme will receive.
+func NextUnitID(prog string) string { return prog + ".u" + i64(mustProg(prog).unitSeq+1) }

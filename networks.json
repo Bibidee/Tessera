@@ -1,0 +1,6 @@
+{
+  "_note": "Paths are null until a package is actually deployed and verified live. verify-* scripts fail closed on null/mismatch. No invented paths.",
+  "local":   { "chainId": "dev",       "rpc": "http://127.0.0.1:26657", "kernelPath": "gno.land/r/tessera/kernel/v1", "evidencePath": "gno.land/r/tessera/evidence/v1", "versionsPath": "gno.land/r/tessera/versions/v1" },
+  "onyx":    { "chainId": "onyx-1",    "rpc": "https://rpc.onyx.testnets.gno.land:443", "kernelPath": null, "evidencePath": null, "versionsPath": null },
+  "mainnet": { "chainId": "gnoland-1", "rpc": "https://rpc.gno.land:443", "kernelPath": null, "evidencePath": null, "versionsPath": null }
+}

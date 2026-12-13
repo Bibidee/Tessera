@@ -1,0 +1,17 @@
+name: ci
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-go@v5
+        with: { go-version: 1.25.9 }
+      - run: npm ci
+      - run: make bootstrap          # builds pinned gno v1.8.1 (296f29ac3), verifies the commit hash
+      - run: make test               # gno lint+tests, TS typecheck+unit
+      - run: make mutation           # S-07: every security mutation must be killed
+      - run: make verify-local       # real local VM lifecycle. Never touches Onyx/mainnet; no secrets, no funded keys
