@@ -19,9 +19,10 @@ Tested commit: see `git log` (evidence refreshed at each commit). Environment: c
 |---|---|---|
 | `make test` | PASS: 5 Gno packages `ok` (codec, accounting, evidence, kernel, consumer_b) + 11 TS tests | `evidence/local/test-results.txt` |
 | `make mutation` | PASS: 22/22 mutations killed, baseline verified green first | `evidence/local/mutation.txt` |
-| `make verify-local` | PASS: 59/59 steps on a real node (chain `dev`) | `evidence/local/e2e-latest.log` |
+| `make verify-local` | PASS: 64/64 steps on a real node (chain `dev`) | `evidence/local/e2e-latest.log` |
 | `make verify-onyx` / `verify-mainnet` | exits 1 (fail-closed): RPC unreachable from this sandbox, paths not deployed | run it to reproduce |
-| `make e2e`, `make benchmark`, `make evidence` | exit 1 deliberately: NOT IMPLEMENTED | — |
+| `make e2e` (browser smoke: 5 widths, identity backup, SW offline reload) | PASS locally, static preview only, no chain; `evidence/local/web-smoke.txt` | `scripts/verify/web-smoke.cjs` |
+| `make benchmark`, `make evidence` | exit 1 deliberately: NOT IMPLEMENTED | — |
 
 ## Requirement ledger
 | ID | Status | Tier | Evidence / note |

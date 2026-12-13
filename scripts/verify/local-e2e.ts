@@ -171,6 +171,13 @@ const csv = (s: string) => s.split(",");
   const r1 = await reserve(`${P}.u1`, "ref-1", 3600, 7200);
   const rr = expectOk("K-03", "reserve u1 (E->R) via beneficiary signature", "relay", KERNEL, "Reserve", resArgs(r1));
   step("K-03b", "reservation id deterministic and ledger E->R", qeval(`ReservationCSV("${r1.rid}")`).startsWith("RESERVED,2500000") && qeval(`AccountingCSV("${P}")`) === "10000000,2500000,5000000,2500000,0,0");
+  // Web/terminal read surface (what apps/web consumes)
+  step("W-01a", "ActiveVersion/VersionCSV digest agree with DigestOf", qeval(`ActiveVersion("${P}")`) === "v1" && qeval(`VersionCSV("${P}","v1")`).split(",")[10] === digest);
+  step("W-01b", "TerminalCSV exposes key version, active flag and the registered terminal pubkey", qeval(`TerminalCSV("${PROV}","${TERM}")`) === `1,true,${term.pub}`, qeval(`TerminalCSV("${PROV}","${TERM}")`));
+  step("W-01c", "ProviderCSV shows fixed payout and accepting", qeval(`ProviderCSV("${PROV}")`) === `${A.payoutA},true`);
+  const rows = qeval(`ReservationRows("${PROV}",0,100)`).split("\n").filter(Boolean).map((l) => l.split(","));
+  step("W-01d", "terminal sync rows contain the RESERVED reservation with matching commitment/deadlines", rows.length === 1 && rows[0]![0] === r1.rid && rows[0]![5] === r1.commitmentHex && rows[0]![9] === "RESERVED" && rows[0]![3] === TERM, rows[0]?.join(","));
+  step("W-01e", "ReservationCount == 1", qeval(`ReservationCount("${PROV}")`).includes("1 int"), qeval(`ReservationCount("${PROV}")`));
   const r1b = await reserve(`${P}.u1`, "ref-1b", 3600, 7200);
   expectFail("K-04", "second reservation of reserved unit rejected", "UNIT_NOT_AVAILABLE", "relay", KERNEL, "Reserve", resArgs(r1b));
   const accept = (x: typeof r1, local = BigInt(await0())) => {

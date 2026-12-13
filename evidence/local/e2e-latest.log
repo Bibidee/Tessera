@@ -29,6 +29,11 @@ PASS E-07b identical retry reconciles, no second allocation
 PASS E-07c second distinct intent for same subject/cycle rejected
 PASS K-03 reserve u1 (E->R) via beneficiary signature
 PASS K-03b reservation id deterministic and ledger E->R
+PASS W-01a ActiveVersion/VersionCSV digest agree with DigestOf
+PASS W-01b TerminalCSV exposes key version, active flag and the registered terminal pubkey
+PASS W-01c ProviderCSV shows fixed payout and accepting
+PASS W-01d terminal sync rows contain the RESERVED reservation with matching commitment/deadlines
+PASS W-01e ReservationCount == 1
 PASS K-04 second reservation of reserved unit rejected
 PASS K-07a wrong caller cannot redeem
 PASS K-07b tampered receipt rejected
@@ -58,4 +63,4 @@ PASS C-05c sponsor activates v2 for FUTURE issuance
 PASS C-06 existing unit keeps original version and amount
 PASS UX-08 native Gnoweb programme page renders exact accounting
 
-59/59 steps passed
+64/64 steps passed

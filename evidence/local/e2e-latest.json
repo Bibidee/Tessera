@@ -1,20 +1,20 @@
 {
   "tier": "LOCAL",
   "chainId": "dev",
-  "startedAtChainTime": 1797202503,
+  "startedAtChainTime": 1797203433,
   "node": "v1.0.0-rc.0",
   "steps": [
     {
       "id": "E-01a",
       "desc": "issuer A registers namespace",
       "status": "PASS",
-      "detail": "OPOL0j7DsyY4bYCU+iIsTazHg63k0Jcl/3+pFnpJXKU="
+      "detail": "UMnL9cYPxyoBVSpxIBtfMNSWnIru51utmfRbeivlxUg="
     },
     {
       "id": "E-01b",
       "desc": "issuer B registers namespace",
       "status": "PASS",
-      "detail": "lMVPuAtd079Ix70cMIEYj45fuWhDJXyO8BsE/wZ8huc="
+      "detail": "54C3xzigFkAlzjzZO0YFyFGUuTAsc6ylUGJ81/MqOVs="
     },
     {
       "id": "E-01c",
@@ -32,7 +32,7 @@
       "id": "K-05a",
       "desc": "provider registers with fixed payout",
       "status": "PASS",
-      "detail": "NywoJY5dJYZy4cWzVJx6a9C9LQKnBlb64KC2K+nc0R4="
+      "detail": "83iZk0UTKw4wuDAX8imvsBM7/YE0zum7dhlJKCHLv/8="
     },
     {
       "id": "K-05b",
@@ -44,7 +44,7 @@
       "id": "K-05c",
       "desc": "terminal key registered with proof of possession",
       "status": "PASS",
-      "detail": "jsoG4f37HWoCAhx9EahXMjg4lCPlgXZPOf4DBIFNtXI="
+      "detail": "1tgvbOjOcwOAQcfOeIHyJZXBgiG1/0uIP1DR+ELKqx4="
     },
     {
       "id": "P-04",
@@ -69,14 +69,14 @@
       "id": "P-01",
       "desc": "programme published",
       "status": "PASS",
-      "detail": "Ql67i6sY8yJzSLjFCLS1tYNHim+GA45bviM0BfWG/b0="
+      "detail": "OYGlFlj0830yh9vyWgc4UqTb8p8erxV19d4jM0g1fzM="
     },
     {
       "id": "E-06a",
       "desc": "TS terms digest == chain terms digest",
       "status": "PASS",
       "detail": {
-        "ts": "69c14f2bb79e4a18d87f929b3e6bdb0a7746e0433d505fc040d0b6b3f2af2c01"
+        "ts": "0dfacfb49a0b983866ea7e981d1b9849c0e5a1e5e19fd54a3d05ef721eb2e41e"
       }
     },
     {
@@ -101,7 +101,7 @@
       "id": "P-03b",
       "desc": "fund 10 GNOT via direct native send",
       "status": "PASS",
-      "detail": "0I5S8cXg60EM3Jc9bkYPKbXTMjBfq+djX1d86c6Z32g="
+      "detail": "DkfhtAIDNifv0u22fl87LYT9Hr9SqvHy6W/BaM2GTY0="
     },
     {
       "id": "P-03c",
@@ -125,7 +125,7 @@
       "id": "E-03c",
       "desc": "issuer A issues enrolment credential",
       "status": "PASS",
-      "detail": "6RaywZjzkZxFQWDwVuPXtMF57mnombH2zSycTi5UD0o="
+      "detail": "b7VKV2v4NXkTezpbo4+DCcoDy1acR+OgkTPBX+igMas="
     },
     {
       "id": "E-03d",
@@ -137,7 +137,7 @@
       "id": "E-03e",
       "desc": "issuer B issues support credential",
       "status": "PASS",
-      "detail": "JVsRDu7JQlrl1+Ur10QkjX8OCtIksLzz3Az+yLkAryE="
+      "detail": "xKGIiACRYptYTIWZYVw2PADOBsj90HHpq6jeLl+orTM="
     },
     {
       "id": "E-03f",
@@ -155,7 +155,7 @@
       "id": "E-05b",
       "desc": "relay submits signed claim; 3 units vested",
       "status": "PASS",
-      "detail": "L1iyAW1+YNGI7QqdHBLamDl/1eq8Ds6RH9Cs2lx2cAY="
+      "detail": "MZd4GfUjuoQWXpvrVViYANiZKkfF9CKKvxD965Hq/Fw="
     },
     {
       "id": "E-05c",
@@ -167,7 +167,7 @@
       "id": "E-07a",
       "desc": "unit ids reconciled from chain",
       "status": "PASS",
-      "detail": "camp2503.u1,camp2503.u2,camp2503.u3"
+      "detail": "camp3433.u1,camp3433.u2,camp3433.u3"
     },
     {
       "id": "K-02a",
@@ -191,13 +191,43 @@
       "id": "K-03",
       "desc": "reserve u1 (E->R) via beneficiary signature",
       "status": "PASS",
-      "detail": "SLujn3lm22JJKs3Qv8Vb21HuijDNHkYxm2DISZCdeRg="
+      "detail": "n12i1KLNloXaqPafeiFkM/uLqf07nkmupKboDFN8REg="
     },
     {
       "id": "K-03b",
       "desc": "reservation id deterministic and ledger E->R",
       "status": "PASS",
       "detail": ""
+    },
+    {
+      "id": "W-01a",
+      "desc": "ActiveVersion/VersionCSV digest agree with DigestOf",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "W-01b",
+      "desc": "TerminalCSV exposes key version, active flag and the registered terminal pubkey",
+      "status": "PASS",
+      "detail": "1,true,92ffbb3672256eebd1d9d3fc84d3e46c8327abe79bf2f90f5c2c750da0552fc6"
+    },
+    {
+      "id": "W-01c",
+      "desc": "ProviderCSV shows fixed payout and accepting",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "W-01d",
+      "desc": "terminal sync rows contain the RESERVED reservation with matching commitment/deadlines",
+      "status": "PASS",
+      "detail": "r-3e8638166ab7bd9bdd326250,camp3433.u1,camp3433,term-1,1,23143addf6f09eb0e367baefc430b08423e5b86c35f8aef8076759ef3336de52,2500000,1797207041,1797210641,RESERVED"
+    },
+    {
+      "id": "W-01e",
+      "desc": "ReservationCount == 1",
+      "status": "PASS",
+      "detail": "height: 0\ndata: (1 int)\n"
     },
     {
       "id": "K-04",
@@ -227,7 +257,7 @@
       "id": "K-07c",
       "desc": "provider settles: exact 2.5 GNOT to frozen payout",
       "status": "PASS",
-      "detail": "OXJZU6uFiDqMsKUix4Ek81PW+YI7oeaEdgF8bXko0lQ="
+      "detail": "P8kpFshmrEx8YDpQlwtk/a6hi3/8zmymK++kmwVWcpQ="
     },
     {
       "id": "K-07d",
@@ -269,7 +299,7 @@
       "id": "P-06c",
       "desc": "sponsor refunds exactly unallocated 2.5",
       "status": "PASS",
-      "detail": "5JzAJX6si3JPuh4P8iFiKyZ6FF22LW1jRVm8rUZD3DI="
+      "detail": "Db9bYjnLn1OugU+/i+CzPIVpfBWJf0S1p/hDTfIs788="
     },
     {
       "id": "P-06d",
@@ -283,7 +313,7 @@
       "id": "K-09a",
       "desc": "reserve u2 with short A/S windows",
       "status": "PASS",
-      "detail": "dqbNturoUSAgRmnbHA7vmrwFWlQvyuf0ONQ39qhxJ2w="
+      "detail": "a2CbhO5mDbBYmOXNhYvNGH2pHJ3G0nDeNYjEAkKn6jk="
     },
     {
       "id": "K-09b",
@@ -295,7 +325,7 @@
       "id": "K-10a",
       "desc": "permissionless release at S",
       "status": "PASS",
-      "detail": "UxPwJwqPmLqWIVBM4h2BHr2mswwyYU7bapIvyIJ2XUE="
+      "detail": "4BNL9W6rOA0MpfFjAKvy0RPH2AS6H5jVHCHYuXUQhv8="
     },
     {
       "id": "K-10b",
@@ -313,13 +343,13 @@
       "id": "C-03a",
       "desc": "propose bad candidate",
       "status": "PASS",
-      "detail": "A5ldVn+RNdF1Z+LhLGkAp1yr7JbdewxO1ttptU+kxeA="
+      "detail": "YC+dtBpP4D77bXHkKF7osewUlFH0yAGlihgYdbSOOEI="
     },
     {
       "id": "C-03b",
       "desc": "execute vectors on chain (bad)",
       "status": "PASS",
-      "detail": "M4KLJLP1Pj+u5ZZU7rnzR0q5YZnsRkKR0N2eI3jcjww="
+      "detail": "ls/+wPJsgbZcoeN9Bp+UltInNuRW6J618Yajn+eTttQ="
     },
     {
       "id": "C-03c",
@@ -337,13 +367,13 @@
       "id": "C-04a",
       "desc": "propose corrected candidate",
       "status": "PASS",
-      "detail": "ZgmnRFmY+eOEzJsj01m5M/HYH47k0fgP0pJAh3nsj5s="
+      "detail": "nH8gMiAQEynPEsMceMrXEIxW7OaScK2oPXJqcFAQo/o="
     },
     {
       "id": "C-04b",
       "desc": "execute vectors on chain (corrected)",
       "status": "PASS",
-      "detail": "x8D3ukXMMXQD05WqmKHAC2IlOhkSo6ZnYWMVwVqD4T4="
+      "detail": "AdQYdFy4OlE17aNBBg1kYZJntSpylxcT0nhod1SOkj8="
     },
     {
       "id": "C-05b",
@@ -355,7 +385,7 @@
       "id": "C-05c",
       "desc": "sponsor activates v2 for FUTURE issuance",
       "status": "PASS",
-      "detail": "a616ioXBnL4Bnjxpf5OoqnjyzV4vmJjSQu/N16XaFXo="
+      "detail": "ENVy5/R5pV3EK8bEO795aWdqzjdH5ROH4HBxZw0JNhU="
     },
     {
       "id": "C-06",
@@ -367,7 +397,7 @@
       "id": "UX-08",
       "desc": "native Gnoweb programme page renders exact accounting",
       "status": "PASS",
-      "detail": "height: 0\ndata: # Campus Support\n\nService: meal\n\nfixture\n\nSponsor: `g1y4lxqefmwtg5wgqjrzmm8k60rq3eh4jdych3s4`\n\nActive version: `v2` (terms digest `92a3b6cfde1282e3f582b77fb6138ecf8542790be0b6023cb0665"
+      "detail": "height: 0\ndata: # Campus Support\n\nService: meal\n\nfixture\n\nSponsor: `g1uh4hmh3klejzj7hhl0dg79amwukwfyzhttv5e4`\n\nActive version: `v2` (terms digest `ac63c2904452deb63100805240cb49d78aeb9081ff0594c521299"
     }
   ]
 }

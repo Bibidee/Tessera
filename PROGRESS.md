@@ -14,6 +14,7 @@ service worker offline cold reload, strict CSP. Evidence: `evidence/local/web-sm
 NOT verified: the web flows against a live chain (browser -> gnodev) ; camera scanning on a real device; real airplane-mode test; screen-reader testing; independent consumer-B web client (only the realm exists);
 creator/issuer web screens (operators use gnokey commands; documented). Anything touching Onyx/mainnet is BLOCKED.
 
-Not done (in order): browser-to-chain e2e · consumer B web client · benchmarks · Onyx/mainnet deployment scripts · CI run on GitHub · re-run mutation+e2e after latest kernel read additions.
+Not done (in order): browser-to-chain e2e · consumer B web client · benchmarks · Onyx/mainnet deployment scripts · CI run on GitHub .
+Re-run after the kernel read additions: local e2e 64/64 (incl. 5 new W-01 terminal-sync read steps), mutation 22/22 killed.
 
 Blockers needing the owner: network policy allow-list for Onyx/mainnet RPC + faucet; deployer key creation and faucet CAPTCHA; mainnet funds authorisation; DoraHacks submission.
